@@ -1,0 +1,139 @@
+
+======================================================================
+1. NAP DU LIEU
+======================================================================
+train: 103904 dong x 25 cot
+test : 25976 dong x 25 cot
+Cot nhan: 'satisfaction'
+Da bo cot ID: ['Unnamed: 0', 'id']
+Cac lop: ['neutral or dissatisfied', 'satisfied']
+Lop duong (lop can phat hien dung): 'neutral or dissatisfied'
+   -> moi chi so precision/recall/F1 ben duoi deu tinh cho lop nay.
+
+Ti le lop duong: train 56.7% | test 56.1%
+=> Doan het la lop duong da dat accuracy 56.7%. Day la moc PHAI vuot.
+
+======================================================================
+2. PHAN LOAI COT
+======================================================================
+Cot so       (18): ['Age', 'Flight Distance', 'Inflight wifi service', 'Departure/Arrival time convenient', 'Ease of Online booking', 'Gate location', 'Food and drink', 'Online boarding', 'Seat comfort', 'Inflight entertainment', 'On-board service', 'Leg room service', 'Baggage handling', 'Checkin service', 'Inflight service', 'Cleanliness', 'Departure Delay in Minutes', 'Arrival Delay in Minutes']
+Cot hang muc ( 4): ['Gender', 'Customer Type', 'Type of Travel', 'Class']
+Cot khao sat (14): ['Inflight wifi service', 'Departure/Arrival time convenient', 'Ease of Online booking', 'Gate location', 'Food and drink', 'Online boarding', 'Seat comfort', 'Inflight entertainment', 'On-board service', 'Leg room service', 'Baggage handling', 'Checkin service', 'Inflight service', 'Cleanliness']
+
+Trong cac cot khao sat, 0 co nghia 'khong ap dung' chu khong phai 'te nhat'.
+Script se thu ca 2 cach xu ly va chon cach tot hon.
+So o mang gia tri 0 trong cac cot khao sat: 15932 (1.10%)
+
+======================================================================
+3. XAY PIPELINE
+======================================================================
+scikit-learn 1.9.1
+Dung 30000 dong (lay mau) de chon mo hinh; fit cuoi cung dung toan bo 103904 dong.
+
+======================================================================
+4. 0 = N/A: GIU NGUYEN HAY DOI THANH THIEU?
+======================================================================
+  giu nguyen 0    ROC-AUC = 0.9936 (+/- 0.0003)
+  doi 0 -> thieu   ROC-AUC = 0.9913 (+/- 0.0006)
+
+=> Chon: giu nguyen 0
+
+======================================================================
+5. SO SANH MO HINH
+======================================================================
+  LogisticRegression     ROC-AUC = 0.9264 (+/- 0.0012)   [0s]
+  RandomForest           ROC-AUC = 0.9915 (+/- 0.0002)   [2s]
+  HistGradientBoosting   ROC-AUC = 0.9936 (+/- 0.0003)   [1s]
+
+=> Mo hinh tot nhat: HistGradientBoosting (ROC-AUC 0.9936)
+
+======================================================================
+6. CHON NGUONG QUYET DINH
+======================================================================
+Nguong mac dinh 0.5 thuong khong toi uu. Do nguong tren du lieu TRAIN
+(bang cross-validation, KHONG dung test) de khong lam ro ri test.
+
+Nguong toi da hoa F1 = 0.501  (F1 = 0.9639)
+So sanh tai nguong 0.5      : F1 = 0.9639
+=> Gan 0.5, dung 0.5 cho don gian cung duoc.
+
+======================================================================
+7. FIT TOAN BO TRAIN, DANH GIA TREN TEST
+======================================================================
+Fit xong tren 103904 dong trong 1s
+
+--- Tai nguong 0.5 ---
+                         precision    recall  f1-score   support
+
+                   khac     0.9743    0.9426    0.9581     11403
+neutral or dissatisfied     0.9562    0.9805    0.9682     14573
+
+               accuracy                         0.9639     25976
+              macro avg     0.9652    0.9615    0.9632     25976
+           weighted avg     0.9641    0.9639    0.9638     25976
+
+--- Tai nguong 0.501 (da toi uu) ---
+                         precision    recall  f1-score   support
+
+                   khac     0.9743    0.9426    0.9582     11403
+neutral or dissatisfied     0.9562    0.9805    0.9682     14573
+
+               accuracy                         0.9639     25976
+              macro avg     0.9652    0.9616    0.9632     25976
+           weighted avg     0.9641    0.9639    0.9638     25976
+
+Ma tran nham lan (nguong 0.501):
+                   du doan khac   du doan 'neutral or dissatisfied'
+  thuc te khac           10749             654
+  thuc te 'neutral '       284           14289
+
+ROC-AUC        0.9952
+PR-AUC (AP)    0.9962   (moc ngau nhien = 0.5610)
+Accuracy       0.9639   (moc doan het 1 lop = 0.5610)
+Recall lop 'neutral or dissatisfied' = 0.9805  <- chi so quan trong nhat
+   Bo sot 284 / 14573 khach thuoc lop nay.
+
+[!] ROC-AUC > 0.995 la BAT THUONG cao. Kiem tra lai leakage.
+
+======================================================================
+8. YEU TO ANH HUONG MANH NHAT
+======================================================================
+Muc giam ROC-AUC khi xao tron tung cot (tren 5000 dong test):
+
+  Inflight wifi service                  0.1382
+  Type of Travel                         0.0963
+  Customer Type                          0.0298
+  Online boarding                        0.0090
+  Baggage handling                       0.0069
+  Checkin service                        0.0066
+  Inflight service                       0.0053
+  Seat comfort                           0.0047
+  Cleanliness                            0.0035
+  Gate location                          0.0024
+  Class                                  0.0024
+  Age                                    0.0015
+  On-board service                       0.0014
+  Inflight entertainment                 0.0012
+  Arrival Delay in Minutes               0.0005
+
+Doc: cot dau bang la yeu to anh huong manh nhat den su hai long.
+Day la phan tra loi cau hoi 'can cai thien dieu gi' trong bao cao.
+
+======================================================================
+9. VE HINH
+======================================================================
+Da luu hinh_confusion.png va hinh_importance.png
+
+======================================================================
+10. XUAT FILE CHO WEB
+======================================================================
+model.joblib  (0.4 MB) - web CHI can load file nay, khong lam lai tien xu ly
+model_meta.json - danh sach cot + gia tri cho phep, dung de sinh form tren web
+sanity_check.csv - nhap 5 dong nay vao web, ket qua PHAI khop expected_proba
+
+Gia tri mong doi:
+  dong 0: proba=0.007709 -> satisfied
+  dong 1: proba=0.000648 -> satisfied
+  dong 2: proba=0.994035 -> neutral or dissatisfied
+  dong 3: proba=0.004849 -> satisfied
+  dong 4: proba=0.896055 -> neutral or dissatisfied

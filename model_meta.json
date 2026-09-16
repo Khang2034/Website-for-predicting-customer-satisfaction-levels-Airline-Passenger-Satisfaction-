@@ -1,0 +1,242 @@
+{
+  "model": "HistGradientBoosting",
+  "sklearn_version": "1.9.1",
+  "target": "satisfaction",
+  "positive_class": "neutral or dissatisfied",
+  "negative_class": "satisfied",
+  "threshold": 0.5011,
+  "zero_as_missing": false,
+  "dropped_columns": [
+    "Unnamed: 0",
+    "id"
+  ],
+  "feature_order": [
+    "Gender",
+    "Customer Type",
+    "Age",
+    "Type of Travel",
+    "Class",
+    "Flight Distance",
+    "Inflight wifi service",
+    "Departure/Arrival time convenient",
+    "Ease of Online booking",
+    "Gate location",
+    "Food and drink",
+    "Online boarding",
+    "Seat comfort",
+    "Inflight entertainment",
+    "On-board service",
+    "Leg room service",
+    "Baggage handling",
+    "Checkin service",
+    "Inflight service",
+    "Cleanliness",
+    "Departure Delay in Minutes",
+    "Arrival Delay in Minutes"
+  ],
+  "numeric_columns": [
+    "Age",
+    "Flight Distance",
+    "Inflight wifi service",
+    "Departure/Arrival time convenient",
+    "Ease of Online booking",
+    "Gate location",
+    "Food and drink",
+    "Online boarding",
+    "Seat comfort",
+    "Inflight entertainment",
+    "On-board service",
+    "Leg room service",
+    "Baggage handling",
+    "Checkin service",
+    "Inflight service",
+    "Cleanliness",
+    "Departure Delay in Minutes",
+    "Arrival Delay in Minutes"
+  ],
+  "categorical_columns": [
+    "Gender",
+    "Customer Type",
+    "Type of Travel",
+    "Class"
+  ],
+  "survey_columns": [
+    "Inflight wifi service",
+    "Departure/Arrival time convenient",
+    "Ease of Online booking",
+    "Gate location",
+    "Food and drink",
+    "Online boarding",
+    "Seat comfort",
+    "Inflight entertainment",
+    "On-board service",
+    "Leg room service",
+    "Baggage handling",
+    "Checkin service",
+    "Inflight service",
+    "Cleanliness"
+  ],
+  "categorical_choices": {
+    "Gender": [
+      "Female",
+      "Male"
+    ],
+    "Customer Type": [
+      "Loyal Customer",
+      "disloyal Customer"
+    ],
+    "Type of Travel": [
+      "Business travel",
+      "Personal Travel"
+    ],
+    "Class": [
+      "Business",
+      "Eco",
+      "Eco Plus"
+    ]
+  },
+  "numeric_ranges": {
+    "Age": {
+      "min": 7.0,
+      "max": 85.0,
+      "median": 40.0
+    },
+    "Flight Distance": {
+      "min": 31.0,
+      "max": 4983.0,
+      "median": 843.0
+    },
+    "Inflight wifi service": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Departure/Arrival time convenient": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Ease of Online booking": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Gate location": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Food and drink": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Online boarding": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Seat comfort": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 4.0
+    },
+    "Inflight entertainment": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 4.0
+    },
+    "On-board service": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 4.0
+    },
+    "Leg room service": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 4.0
+    },
+    "Baggage handling": {
+      "min": 1.0,
+      "max": 5.0,
+      "median": 4.0
+    },
+    "Checkin service": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Inflight service": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 4.0
+    },
+    "Cleanliness": {
+      "min": 0.0,
+      "max": 5.0,
+      "median": 3.0
+    },
+    "Departure Delay in Minutes": {
+      "min": 0.0,
+      "max": 1592.0,
+      "median": 0.0
+    },
+    "Arrival Delay in Minutes": {
+      "min": 0.0,
+      "max": 1584.0,
+      "median": 0.0
+    }
+  },
+  "metrics_on_test": {
+    "roc_auc": 0.9952,
+    "pr_auc": 0.9962,
+    "accuracy": 0.9639,
+    "precision_positive": 0.9562,
+    "recall_positive": 0.9805,
+    "f1_positive": 0.9682,
+    "baseline_accuracy": 0.561,
+    "n_test": 25976
+  },
+  "top_features": [
+    {
+      "name": "Inflight wifi service",
+      "importance": 0.1382
+    },
+    {
+      "name": "Type of Travel",
+      "importance": 0.09632
+    },
+    {
+      "name": "Customer Type",
+      "importance": 0.0298
+    },
+    {
+      "name": "Online boarding",
+      "importance": 0.009
+    },
+    {
+      "name": "Baggage handling",
+      "importance": 0.00688
+    },
+    {
+      "name": "Checkin service",
+      "importance": 0.00661
+    },
+    {
+      "name": "Inflight service",
+      "importance": 0.00532
+    },
+    {
+      "name": "Seat comfort",
+      "importance": 0.0047
+    },
+    {
+      "name": "Cleanliness",
+      "importance": 0.00348
+    },
+    {
+      "name": "Gate location",
+      "importance": 0.00243
+    }
+  ]
+}
