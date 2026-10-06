@@ -42,8 +42,9 @@ Dung 30000 dong (lay mau) de chon mo hinh; fit cuoi cung dung toan bo 103904 don
 5. SO SANH MO HINH
 ======================================================================
   LogisticRegression     ROC-AUC = 0.9264 (+/- 0.0012)   [0s]
-  RandomForest           ROC-AUC = 0.9915 (+/- 0.0002)   [2s]
-  HistGradientBoosting   ROC-AUC = 0.9936 (+/- 0.0003)   [1s]
+  DecisionTree           ROC-AUC = 0.9477 (+/- 0.0005)   [1s]
+  RandomForest           ROC-AUC = 0.9915 (+/- 0.0002)   [3s]
+  HistGradientBoosting   ROC-AUC = 0.9936 (+/- 0.0003)   [2s]
 
 => Mo hinh tot nhat: HistGradientBoosting (ROC-AUC 0.9936)
 

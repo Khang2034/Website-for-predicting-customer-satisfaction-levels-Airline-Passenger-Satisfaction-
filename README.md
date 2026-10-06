@@ -6,7 +6,7 @@
 
 - **Đầu vào**: thông tin chuyến bay và khảo sát dịch vụ của một hành khách (giới tính, loại khách hàng, hạng ghế, các điểm đánh giá dịch vụ 0–5, thời gian delay, ...).
 - **Đầu ra**: dự đoán khách hàng thuộc lớp `satisfied` (hài lòng) hay `neutral or dissatisfied` (trung lập/không hài lòng), kèm xác suất.
-- **Mô hình đề xuất trong đề bài**: Logistic Regression, Decision Tree, Random Forest. Script huấn luyện trong đồ án còn thử thêm HistGradientBoosting và tự động chọn mô hình tốt nhất bằng cross-validation.
+- **Mô hình đề xuất trong đề bài**: Logistic Regression, Decision Tree, Random Forest. Script huấn luyện trong đồ án so sánh cả 3 mô hình này, có thử thêm HistGradientBoosting làm mô hình mở rộng, và tự động chọn mô hình tốt nhất bằng cross-validation.
 
 ## 2. Cấu trúc thư mục
 
@@ -37,7 +37,7 @@ do an 2/
    - Tự động phát hiện cột nhãn (`satisfaction`) và lớp cần phát hiện (`neutral or dissatisfied`).
    - Phân loại cột số / cột hạng mục / cột khảo sát (thang điểm 0–5).
    - Thử nghiệm xem có nên coi giá trị `0` trong cột khảo sát là "thiếu dữ liệu" hay giữ nguyên.
-   - So sánh 3 mô hình (Logistic Regression, Random Forest, HistGradientBoosting) bằng `cross_val_score` (ROC-AUC).
+   - So sánh 4 mô hình (Logistic Regression, Decision Tree, Random Forest — 3 mô hình theo đề bài — và HistGradientBoosting mở rộng) bằng `cross_val_score` (ROC-AUC).
    - Chọn ngưỡng quyết định tối ưu F1 bằng cross-validation (không dùng tập test để tránh rò rỉ).
    - Huấn luyện lại mô hình tốt nhất trên toàn bộ tập train, đánh giá trên tập test.
    - Tính độ quan trọng của từng yếu tố (permutation importance), vẽ ma trận nhầm lẫn và biểu đồ importance.
@@ -49,6 +49,15 @@ do an 2/
 ## 4. Kết quả huấn luyện hiện tại
 
 Theo `model_meta.json` / `ket_qua.txt` (chạy trên 103.904 dòng train, 25.976 dòng test):
+
+- **So sánh mô hình (ROC-AUC, cross-validation)**:
+
+| Mô hình | ROC-AUC |
+|---|---|
+| Logistic Regression | 0.9264 |
+| Decision Tree | 0.9477 |
+| Random Forest | 0.9915 |
+| HistGradientBoosting (mở rộng) | 0.9936 |
 
 - **Mô hình tốt nhất**: HistGradientBoosting
 - **Ngưỡng quyết định**: 0.5011 (gần 0.5 nên không cần tinh chỉnh thêm)

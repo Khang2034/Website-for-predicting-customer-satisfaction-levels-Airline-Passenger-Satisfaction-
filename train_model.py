@@ -162,6 +162,7 @@ from sklearn.pipeline import Pipeline
 from sklearn.impute import SimpleImputer
 from sklearn.preprocessing import OneHotEncoder, StandardScaler, FunctionTransformer
 from sklearn.linear_model import LogisticRegression
+from sklearn.tree import DecisionTreeClassifier
 from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
 from sklearn.model_selection import cross_val_score, cross_val_predict, StratifiedKFold
 from sklearn.metrics import (classification_report, confusion_matrix, roc_auc_score,
@@ -241,8 +242,12 @@ head("5. SO SANH MO HINH")
 # ----------------------------------------------------------------------
 MODELS = {
     "LogisticRegression": (LogisticRegression(max_iter=2000, random_state=RANDOM_STATE), True),
+    "DecisionTree": (DecisionTreeClassifier(
+        min_samples_leaf=2, random_state=RANDOM_STATE), False),
     "RandomForest": (RandomForestClassifier(
         n_estimators=200, min_samples_leaf=2, n_jobs=-1, random_state=RANDOM_STATE), False),
+    # Ngoai 3 mo hinh de bai yeu cau (LogisticRegression, DecisionTree, RandomForest),
+    # thu them HistGradientBoosting de so sanh/mo rong.
     "HistGradientBoosting": (HistGradientBoostingClassifier(
         random_state=RANDOM_STATE), False),
 }
