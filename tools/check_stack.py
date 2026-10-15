@@ -13,7 +13,7 @@ from pathlib import Path
 import re
 import sys
 
-BASE = Path(__file__).resolve().parent
+BASE = Path(__file__).resolve().parents[1]
 SKIP_DIRS = {".git", "__pycache__", "venv", ".venv", "env", "node_modules",
              ".idea", ".vscode", ".pytest_cache", "site-packages", "dist", "build"}
 

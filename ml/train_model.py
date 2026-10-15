@@ -30,7 +30,14 @@ warnings.filterwarnings("ignore")
 # ----------------------------------------------------------------------
 # CAU HINH
 # ----------------------------------------------------------------------
-BASE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data" / "raw"
+MODELS_DIR = ROOT / "models"
+FIGURES_DIR = ROOT / "outputs" / "figures"
+LOGS_DIR = ROOT / "outputs" / "logs"
+for _d in (MODELS_DIR, FIGURES_DIR, LOGS_DIR):
+    _d.mkdir(parents=True, exist_ok=True)
+
 TRAIN_FILE = "train.csv"
 TEST_FILE = "test.csv"
 TARGET = None              # None = tu doan
@@ -61,10 +68,10 @@ t0 = time.time()
 head("1. NAP DU LIEU")
 # ----------------------------------------------------------------------
 def load(name):
-    p = BASE / name
+    p = DATA_DIR / name
     if not p.exists():
         P("KHONG TIM THAY %s" % p)
-        P("File csv trong thu muc:", [f.name for f in BASE.glob("*.csv")])
+        P("File csv trong thu muc:", [f.name for f in DATA_DIR.glob("*.csv")])
         sys.exit(1)
     for enc in ("utf-8", "utf-8-sig", "latin-1"):
         try:
@@ -381,7 +388,7 @@ for s in ax.spines.values():
     s.set_visible(False)
 ax.tick_params(length=0)
 fig.tight_layout()
-fig.savefig(BASE / "hinh_confusion.png", dpi=160)
+fig.savefig(FIGURES_DIR / "hinh_confusion.png", dpi=160)
 plt.close(fig)
 
 # --- do quan trong (mot chuoi -> mot mau, khong can legend)
@@ -406,7 +413,7 @@ for i, v in enumerate(top.values):
             va="center", fontsize=8.5, color=INK2)
 ax.set_xlim(0, top.values.max() * 1.16)
 fig.tight_layout()
-fig.savefig(BASE / "hinh_importance.png", dpi=160)
+fig.savefig(FIGURES_DIR / "hinh_importance.png", dpi=160)
 plt.close(fig)
 
 P("Da luu hinh_confusion.png va hinh_importance.png")
@@ -415,9 +422,9 @@ P("Da luu hinh_confusion.png va hinh_importance.png")
 # ----------------------------------------------------------------------
 head("10. XUAT FILE CHO WEB")
 # ----------------------------------------------------------------------
-joblib.dump(best_pipe, BASE / "model.joblib")
+joblib.dump(best_pipe, MODELS_DIR / "model.joblib")
 P("model.joblib  (%.1f MB) - web CHI can load file nay, khong lam lai tien xu ly"
-  % ((BASE / "model.joblib").stat().st_size / 1e6))
+  % ((MODELS_DIR / "model.joblib").stat().st_size / 1e6))
 
 meta = {
     "model": BEST,
@@ -451,7 +458,7 @@ meta = {
     "top_features": [{"name": c, "importance": round(float(v), 5)}
                      for c, v in imp.head(10).items()],
 }
-(BASE / "model_meta.json").write_text(
+(MODELS_DIR / "model_meta.json").write_text(
     json.dumps(meta, indent=2, ensure_ascii=False), encoding="utf-8")
 P("model_meta.json - danh sach cot + gia tri cho phep, dung de sinh form tren web")
 
@@ -460,13 +467,13 @@ chk = X_te.head(5).copy()
 chk["expected_proba"] = best_pipe.predict_proba(X_te.head(5))[:, 1].round(6)
 chk["expected_label"] = np.where(chk["expected_proba"] >= BEST_THR,
                                  POSITIVE, meta["negative_class"])
-chk.to_csv(BASE / "sanity_check.csv", index=False, encoding="utf-8-sig")
+chk.to_csv(LOGS_DIR / "sanity_check.csv", index=False, encoding="utf-8-sig")
 P("sanity_check.csv - nhap 5 dong nay vao web, ket qua PHAI khop expected_proba")
 P("\nGia tri mong doi:")
 for i, r in chk.iterrows():
     P("  dong %d: proba=%.6f -> %s" % (i, r["expected_proba"], r["expected_label"]))
 
-(BASE / "ket_qua.txt").write_text("\n".join(log_lines), encoding="utf-8")
+(LOGS_DIR / "ket_qua.txt").write_text("\n".join(log_lines), encoding="utf-8")
 
 head("XONG (%.0f giay)" % (time.time() - t0))
 P("""File da tao:

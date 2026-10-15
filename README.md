@@ -11,29 +11,56 @@
 ## 2. Cấu trúc thư mục
 
 ```
-do an 2/
-├── train.csv, test.csv        # Dữ liệu gốc từ Kaggle (không commit lên git nếu file lớn)
-├── check_data.py              # Kiểm tra dữ liệu trước khi train (thiếu dữ liệu, trùng lặp,
-│                               # mất cân bằng nhãn, cột nên bỏ, rò rỉ dữ liệu, lệch phân phối train/test)
-├── train_model.py             # Script chính: tiền xử lý, so sánh mô hình, chọn ngưỡng quyết định,
-│                               # đánh giá trên test, vẽ hình, xuất file cho web
-├── model.joblib                # Pipeline hoàn chỉnh (impute + encode + model) đã huấn luyện
-├── model_meta.json             # Metadata: tên cột, giá trị hợp lệ, ngưỡng, chỉ số đánh giá
-├── sanity_check.csv            # 5 dòng mẫu + kết quả mong đợi, dùng để đối chiếu với web
-├── ket_qua.txt                 # Toàn bộ log của lần chạy train_model.py, dùng để viết báo cáo
-├── hinh_confusion.png          # Ma trận nhầm lẫn
-├── hinh_importance.png         # Biểu đồ mức độ quan trọng của từng yếu tố
-├── check_stack.py              # Kiểm tra stack web (framework, cách nạp model, rủi ro thường gặp)
-├── server.py                   # (đang xây dựng) Backend phục vụ web, sẽ nạp model.joblib để dự đoán
-├── templates/index.html        # (đang xây dựng) Giao diện nhập liệu và hiển thị kết quả
-├── static/style.css            # (đang xây dựng) Style cho giao diện
-└── kiem_tra_web.py             # (đang xây dựng) Script kiểm thử kết quả web so với sanity_check.csv
+do-an-2/
+├── run.py                      # Điểm khởi chạy web duy nhất (python run.py)
+├── requirements.txt
+├── README.md
+├── .gitignore
+│
+├── app/                        # Toàn bộ ứng dụng web (Flask)
+│   ├── __init__.py             # create_app() - khởi tạo Flask app, đăng ký route
+│   ├── routes.py                # Các route: /, /api/predict, /health
+│   ├── predictor.py             # Nạp model.joblib + model_meta.json, tiền xử lý, dự đoán
+│   ├── auth/                   # (để trống) đăng nhập, phân quyền
+│   ├── templates/index.html
+│   └── static/css/style.css
+│
+├── ml/                         # Phần huấn luyện mô hình
+│   ├── train_model.py          # Script chính: tiền xử lý, so sánh mô hình, chọn ngưỡng,
+│   │                            # đánh giá trên test, vẽ hình, xuất file cho web
+│   ├── check_data.py           # Kiểm tra dữ liệu trước khi train (thiếu dữ liệu, trùng lặp,
+│   │                            # mất cân bằng nhãn, cột nên bỏ, rò rỉ dữ liệu, lệch phân phối)
+│   └── eda/                    # (để trống) phân tích khám phá dữ liệu
+│
+├── models/                     # Mô hình đã huấn luyện
+│   ├── model.joblib             # Pipeline hoàn chỉnh (impute + encode + model)
+│   └── model_meta.json          # Metadata: tên cột, giá trị hợp lệ, ngưỡng, chỉ số đánh giá
+│
+├── data/
+│   ├── raw/                    # train.csv, test.csv (dữ liệu gốc từ Kaggle)
+│   └── processed/               # (để trống) dữ liệu đã xử lý
+│
+├── outputs/
+│   ├── figures/                 # hinh_confusion.png, hinh_importance.png
+│   └── logs/                    # ket_qua.txt, sanity_check.csv
+│
+├── instance/                   # (để trống) file SQLite sẽ nằm ở đây
+├── tests/                       # (để trống) kiểm thử
+├── tools/
+│   ├── check_stack.py           # Kiểm tra stack web, cách nạp model, rủi ro thường gặp
+│   └── kiem_tra_web.py          # Đối chiếu kết quả web (/api/predict) với sanity_check.csv
+├── deploy/                      # (để trống) cấu hình triển khai
+│
+└── docs/
+    ├── de-cuong/                 # file .docx/.pdf đề cương
+    ├── bao-cao/                  # (để trống) báo cáo chính
+    └── hinh-anh/                 # (để trống) ảnh chụp màn hình cho báo cáo
 ```
 
 ## 3. Quy trình thực hiện
 
-1. **`check_data.py`** — đọc `train.csv`/`test.csv`, rà soát: cột nhãn, mất cân bằng lớp, dữ liệu thiếu, trùng lặp, cột nên bỏ (ID, hằng số), cột nghi ngờ rò rỉ dữ liệu (leakage), lệch phân phối giữa train/test (PSI). Chỉ đọc, không ghi file.
-2. **`train_model.py`** — huấn luyện mô hình:
+1. **`ml/check_data.py`** — đọc `data/raw/train.csv`/`test.csv`, rà soát: cột nhãn, mất cân bằng lớp, dữ liệu thiếu, trùng lặp, cột nên bỏ (ID, hằng số), cột nghi ngờ rò rỉ dữ liệu (leakage), lệch phân phối giữa train/test (PSI). Chỉ đọc, không ghi file.
+2. **`ml/train_model.py`** — huấn luyện mô hình:
    - Tự động phát hiện cột nhãn (`satisfaction`) và lớp cần phát hiện (`neutral or dissatisfied`).
    - Phân loại cột số / cột hạng mục / cột khảo sát (thang điểm 0–5).
    - Thử nghiệm xem có nên coi giá trị `0` trong cột khảo sát là "thiếu dữ liệu" hay giữ nguyên.
@@ -41,14 +68,14 @@ do an 2/
    - Chọn ngưỡng quyết định tối ưu F1 bằng cross-validation (không dùng tập test để tránh rò rỉ).
    - Huấn luyện lại mô hình tốt nhất trên toàn bộ tập train, đánh giá trên tập test.
    - Tính độ quan trọng của từng yếu tố (permutation importance), vẽ ma trận nhầm lẫn và biểu đồ importance.
-   - Xuất `model.joblib`, `model_meta.json`, `sanity_check.csv` để phần web sử dụng.
-3. **`server.py` + `templates/` + `static/`** — backend/frontend của website (dự kiến dùng Flask, theo gợi ý trong `check_stack.py`): nạp `model.joblib` một lần khi khởi động, sinh form nhập liệu dựa trên `model_meta.json`, nhận dữ liệu người dùng nhập và trả về dự đoán + xác suất. **Phần này hiện đang được xây dựng, chưa hoàn thiện.**
-4. **`kiem_tra_web.py`** — dự kiến dùng để so sánh kết quả dự đoán trên web với `sanity_check.csv`, đảm bảo kết quả khớp với script huấn luyện.
-5. **`check_stack.py`** — công cụ hỗ trợ kiểm tra: framework web đang dùng, model được nạp ở đâu (phải nạp một lần ở cấp module, không nạp lại mỗi request), có tiền xử lý thủ công ngoài Pipeline hay không, có bật `debug=True` hay lộ secret hay không.
+   - Xuất `models/model.joblib`, `models/model_meta.json`, `outputs/logs/sanity_check.csv` để phần web sử dụng.
+3. **`app/` (Flask) + `run.py`** — backend/frontend của website: `app/predictor.py` nạp `models/model.joblib` một lần khi khởi động, `app/routes.py` sinh form nhập liệu dựa trên `model_meta.json`, nhận dữ liệu người dùng nhập và trả về dự đoán + xác suất. Chạy bằng `python run.py`.
+4. **`tools/kiem_tra_web.py`** — gọi `/api/predict` trên web đang chạy với 5 dòng mẫu trong `outputs/logs/sanity_check.csv`, so sánh xác suất/nhãn trả về với kết quả lúc huấn luyện.
+5. **`tools/check_stack.py`** — công cụ hỗ trợ kiểm tra: framework web đang dùng, model được nạp ở đâu (phải nạp một lần ở cấp module, không nạp lại mỗi request), có tiền xử lý thủ công ngoài Pipeline hay không, có bật `debug=True` hay lộ secret hay không.
 
 ## 4. Kết quả huấn luyện hiện tại
 
-Theo `model_meta.json` / `ket_qua.txt` (chạy trên 103.904 dòng train, 25.976 dòng test):
+Theo `models/model_meta.json` / `outputs/logs/ket_qua.txt` (chạy trên 103.904 dòng train, 25.976 dòng test):
 
 - **So sánh mô hình (ROC-AUC, cross-validation)**:
 
@@ -72,7 +99,7 @@ Theo `model_meta.json` / `ket_qua.txt` (chạy trên 103.904 dòng train, 25.976
 | Recall (lớp "neutral or dissatisfied") | 0.9805 |
 | F1 (lớp "neutral or dissatisfied") | 0.9682 |
 
-> Lưu ý: `train_model.py` tự cảnh báo ROC-AUC > 0.995 là bất thường cao, nên khi viết báo cáo cần kiểm tra và giải thích thêm khả năng rò rỉ dữ liệu.
+> Lưu ý: `ml/train_model.py` tự cảnh báo ROC-AUC > 0.995 là bất thường cao, nên khi viết báo cáo cần kiểm tra và giải thích thêm khả năng rò rỉ dữ liệu.
 
 - **5 yếu tố ảnh hưởng mạnh nhất đến sự hài lòng** (permutation importance):
   1. Inflight wifi service
@@ -81,27 +108,37 @@ Theo `model_meta.json` / `ket_qua.txt` (chạy trên 103.904 dòng train, 25.976
   4. Online boarding
   5. Baggage handling
 
-## 5. Cách chạy lại
+## 5. Cách cài đặt và chạy lại
 
-Yêu cầu: Python 3.11/3.12, các thư viện `pandas`, `numpy`, `scikit-learn`, `matplotlib`, `joblib` (đồ án chưa có `requirements.txt`, nên tạo bằng `pip freeze > requirements.txt` trước khi nộp).
+Yêu cầu: Python 3.11/3.12.
 
 ```bash
+# 0. Cài thư viện
+pip install -r requirements.txt
+
 # 1. Kiểm tra dữ liệu (tuỳ chọn, chỉ đọc)
-python check_data.py
+python ml/check_data.py
 
 # 2. Huấn luyện mô hình, xuất file cho web (khoảng 2-5 phút)
-python train_model.py
+python ml/train_model.py
 
-# 3. Kiểm tra stack và cách nạp model trước khi chạy web
-python check_stack.py
+# 3. Kiểm tra stack và cách nạp model trước khi chạy web (tuỳ chọn)
+python tools/check_stack.py
 
-# 4. Chạy web (khi server.py hoàn thiện)
-python server.py
+# 4. Chạy web
+python run.py
+# Mở trình duyệt: http://127.0.0.1:5000
+
+# 5. Kiểm thử: đối chiếu kết quả web với kết quả lúc huấn luyện
+# (mở cửa sổ khác, giữ nguyên server ở bước 4 đang chạy)
+python tools/kiem_tra_web.py
 ```
 
 ## 6. Việc còn cần hoàn thiện
 
-- Viết `server.py` bằng Flask: nạp `model.joblib` một lần ở cấp module, đọc `model_meta.json` để sinh form nhập liệu đúng theo `feature_order`, dự đoán bằng `predict_proba` và so ngưỡng trong `threshold`.
-- Hoàn thiện giao diện `templates/index.html` và `static/style.css`.
-- Viết `kiem_tra_web.py` để đối chiếu kết quả dự đoán trên web với `sanity_check.csv` (phải khớp tuyệt đối `expected_proba`).
-- Tạo `requirements.txt` và (nếu dùng git) thêm `.gitignore` để tránh commit dữ liệu lớn (`train.csv`, `test.csv`) và môi trường ảo.
+- Đăng nhập và phân quyền (`app/auth/`).
+- Cơ sở dữ liệu lưu lịch sử dự đoán (SQLite trong `instance/`).
+- Trang thống kê.
+- Dự đoán hàng loạt từ file CSV.
+- Kiểm thử tự động (`tests/`).
+- Báo cáo (`docs/bao-cao/`) và triển khai (`deploy/`).

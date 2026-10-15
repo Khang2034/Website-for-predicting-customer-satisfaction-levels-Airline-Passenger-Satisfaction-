@@ -1,18 +1,9 @@
 # -*- coding: utf-8 -*-
 """
-server.py - Web du doan do hai long khach hang (Flask)
+predictor.py - Nap model, tien xu ly dau vao, du doan do hai long khach hang
 
-Cau truc thu muc:
-    do an 2/
-        server.py
-        model.joblib          <- do train_model.py tao ra
-        model_meta.json       <- do train_model.py tao ra
-        templates/index.html
-        static/style.css
-
-Chay:
-    python server.py
-Roi mo trinh duyet: http://127.0.0.1:5000
+Nap model.joblib + model_meta.json (do ml/train_model.py tao ra) MOT LAN
+DUY NHAT o cap module - khong nam trong ham, khong nam trong route.
 """
 
 from pathlib import Path
@@ -20,24 +11,17 @@ import json
 
 import pandas as pd
 import joblib
-from flask import Flask, render_template, request, jsonify
 
-BASE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+MODELS_DIR = ROOT / "models"
 
-app = Flask(__name__)
-app.config["MAX_CONTENT_LENGTH"] = 2 * 1024 * 1024   # chan file/post qua lon
-
-# ----------------------------------------------------------------------
-# NAP MODEL MOT LAN DUY NHAT (cap module, khong nam trong ham)
-# Neu dat joblib.load ben trong ham view, moi request se doc lai tu o dia.
-# ----------------------------------------------------------------------
-MODEL_PATH = BASE / "model.joblib"
-META_PATH = BASE / "model_meta.json"
+MODEL_PATH = MODELS_DIR / "model.joblib"
+META_PATH = MODELS_DIR / "model_meta.json"
 
 if not MODEL_PATH.exists() or not META_PATH.exists():
     raise SystemExit(
-        "Thieu model.joblib hoac model_meta.json.\n"
-        "Chay 'python train_model.py' truoc roi moi chay server."
+        "Thieu models/model.joblib hoac models/model_meta.json.\n"
+        "Chay 'python ml/train_model.py' truoc roi moi chay web."
     )
 
 MODEL = joblib.load(MODEL_PATH)
@@ -214,77 +198,3 @@ def suggestions(row):
             if v is not None and 1 <= v <= 3:
                 out.append({"name": vn(col), "score": int(v)})
     return out[:5]
-
-
-# ----------------------------------------------------------------------
-# ROUTES
-# ----------------------------------------------------------------------
-@app.route("/", methods=["GET", "POST"])
-def index():
-    ctx = {
-        "fields": FIELDS,
-        "metrics": METRICS,
-        "model_name": META["model"],
-        "threshold": THRESHOLD,
-        "values": {},
-        "errors": [],
-        "result": None,
-    }
-
-    if request.method == "POST":
-        row, errors = parse_input(request.form)
-        ctx["values"] = {k: (request.form.get(k) or "") for k in FEATURES}
-        ctx["errors"] = errors
-        if not errors:
-            proba, label = predict(row)
-            ctx["result"] = {
-                "proba": proba,
-                "percent": round(proba * 100, 1),
-                "label": label,
-                "is_negative": label == POSITIVE,
-                "text": ("Nhiều khả năng KHÔNG hài lòng" if label == POSITIVE
-                         else "Nhiều khả năng HÀI LÒNG"),
-                "suggestions": suggestions(row),
-            }
-    return render_template("index.html", **ctx)
-
-
-@app.post("/api/predict")
-def api_predict():
-    """API cho he thong khac goi. Gui JSON gom cac cot trong feature_order."""
-    data = request.get_json(silent=True)
-    if not isinstance(data, dict):
-        return jsonify({"error": "Body phai la JSON dang object."}), 400
-
-    row, errors = parse_input(data)
-    if errors:
-        return jsonify({"error": "Du lieu khong hop le", "details": errors}), 400
-
-    proba, label = predict(row)
-    return jsonify({
-        "probability_dissatisfied": round(proba, 6),
-        "label": label,
-        "threshold": THRESHOLD,
-    })
-
-
-@app.get("/health")
-def health():
-    return jsonify({"status": "ok", "model": META["model"],
-                    "sklearn": META["sklearn_version"]})
-
-
-@app.errorhandler(413)
-def too_large(e):
-    return jsonify({"error": "Du lieu gui len qua lon."}), 413
-
-
-@app.errorhandler(500)
-def server_error(e):
-    # Khong tra stack trace ra ngoai
-    return jsonify({"error": "Loi phia may chu."}), 500
-
-
-if __name__ == "__main__":
-    # debug=True chi dung khi dang code. TAT truoc khi demo/nop bai.
-    app.run(host="127.0.0.1", port=5000, debug=False)

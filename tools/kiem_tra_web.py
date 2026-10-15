@@ -20,12 +20,12 @@ import urllib.error
 
 import pandas as pd
 
-BASE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
 URL = "http://127.0.0.1:5000/api/predict"
 TOL = 1e-6          # sai so cho phep
 
-chk_path = BASE / "sanity_check.csv"
-meta_path = BASE / "model_meta.json"
+chk_path = ROOT / "outputs" / "logs" / "sanity_check.csv"
+meta_path = ROOT / "models" / "model_meta.json"
 if not chk_path.exists() or not meta_path.exists():
     sys.exit("Thieu sanity_check.csv hoac model_meta.json. Chay train_model.py truoc.")
 

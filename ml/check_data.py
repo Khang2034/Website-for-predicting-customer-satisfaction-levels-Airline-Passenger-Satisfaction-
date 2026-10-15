@@ -22,7 +22,8 @@ warnings.filterwarnings("ignore")
 # ----------------------------------------------------------------------
 # CAU HINH
 # ----------------------------------------------------------------------
-BASE = Path(__file__).resolve().parent
+ROOT = Path(__file__).resolve().parents[1]
+DATA_DIR = ROOT / "data" / "raw"
 TRAIN_FILE = "train.csv"
 TEST_FILE = "test.csv"
 TARGET = None          # None = tu doan. Hoac gan cung: TARGET = "satisfaction"
@@ -55,11 +56,11 @@ def head(title):
 head("1. NAP DU LIEU")
 
 def load(name):
-    p = BASE / name
+    p = DATA_DIR / name
     if not p.exists():
         print("KHONG TIM THAY: %s" % p)
         print("File .csv co trong thu muc nay:",
-              [f.name for f in BASE.glob("*.csv")])
+              [f.name for f in DATA_DIR.glob("*.csv")])
         sys.exit(1)
     for enc in ("utf-8", "utf-8-sig", "latin-1"):
         try:
