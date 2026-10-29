@@ -6,9 +6,7 @@ Chay:
 Roi mo trinh duyet: http://127.0.0.1:5000
 """
 
-from app import create_app
-
-app = create_app()
+from app.server import app
 
 if __name__ == "__main__":
     # debug=True chi dung khi dang code. TAT truoc khi demo/nop bai.

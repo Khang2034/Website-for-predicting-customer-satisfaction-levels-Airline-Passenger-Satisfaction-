@@ -1,0 +1,148 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dự đoán độ hài lòng khách hàng</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Dự đoán độ hài lòng của khách hàng</h1>
+    <p class="sub">
+      Nhập thông tin chuyến bay và mức đánh giá dịch vụ để ước tính khả năng
+      khách hàng không hài lòng.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  {% if errors %}
+  <div class="alert" role="alert">
+    <strong>Dữ liệu chưa hợp lệ:</strong>
+    <ul>
+      {% for e in errors %}<li>{{ e }}</li>{% endfor %}
+    </ul>
+  </div>
+  {% endif %}
+
+  {% if result %}
+  <section class="result {% if result.is_negative %}result-warn{% else %}result-ok{% endif %}">
+    <div class="result-head">
+      <span class="tag">{{ 'Cảnh báo' if result.is_negative else 'Ổn' }}</span>
+      <h2>{{ result.text }}</h2>
+    </div>
+
+    <p class="figure">{{ result.percent }}<span class="unit">%</span></p>
+    <p class="figure-cap">xác suất khách hàng không hài lòng</p>
+
+    <div class="meter" role="img"
+         aria-label="Xác suất không hài lòng {{ result.percent }} phần trăm">
+      <div class="meter-fill" style="width: {{ result.percent }}%"></div>
+      <div class="meter-thr" style="left: {{ (threshold * 100) | round(1) }}%"></div>
+    </div>
+    <p class="meter-cap">
+      Ngưỡng quyết định: {{ (threshold * 100) | round(1) }}% — vạch dọc trên thanh.
+    </p>
+
+    {% if result.suggestions %}
+    <div class="advice">
+      <h3>Những điểm nên cải thiện trước</h3>
+      <p class="advice-note">
+        Đây là các yếu tố ảnh hưởng mạnh nhất tới sự hài lòng mà khách hàng này
+        đang chấm điểm thấp:
+      </p>
+      <ul>
+        {% for s in result.suggestions %}
+        <li><strong>{{ s.name }}</strong> — đang được chấm {{ s.score }}/5</li>
+        {% endfor %}
+      </ul>
+    </div>
+    {% endif %}
+
+    <p class="disclaimer">
+      Đây là kết quả dự đoán mang tính xác suất, không phải kết luận chắc chắn.
+      Mô hình được huấn luyện trên dữ liệu khảo sát hành khách hàng không và chỉ
+      áp dụng cho khách đã trải nghiệm chuyến bay và đã đánh giá dịch vụ.
+    </p>
+  </section>
+  {% endif %}
+
+  <form method="post" class="card" novalidate>
+    <div class="card-head">
+      <h2>Thông tin đầu vào</h2>
+      <p>Ô để trống sẽ được mô hình tự điền bằng giá trị trung vị.</p>
+    </div>
+
+    <div class="grid">
+      {% for f in fields %}
+      <div class="field{% if f.important %} field-key{% endif %}">
+        <label for="{{ f.name }}">
+          {{ f.label }}
+          {% if f.important %}<span class="badge">ảnh hưởng mạnh</span>{% endif %}
+        </label>
+
+        {% if f.kind == 'select' %}
+          <select id="{{ f.name }}" name="{{ f.name }}">
+            <option value="">— chọn —</option>
+            {% for val, lab in f.options %}
+            <option value="{{ val }}" {% if values.get(f.name) == val %}selected{% endif %}>
+              {{ lab }}
+            </option>
+            {% endfor %}
+          </select>
+
+        {% elif f.kind == 'rating' %}
+          <select id="{{ f.name }}" name="{{ f.name }}">
+            {% for val, lab in f.options %}
+            <option value="{{ val }}"
+              {% if values.get(f.name) == val %}selected{% endif %}>{{ lab }}</option>
+            {% endfor %}
+          </select>
+
+        {% else %}
+          <input type="number" id="{{ f.name }}" name="{{ f.name }}"
+                 min="{{ f.min }}" max="{{ f.max }}" step="any"
+                 placeholder="{{ f.placeholder }}"
+                 value="{{ values.get(f.name, '') }}">
+          <span class="hint">{{ f.hint }}</span>
+        {% endif %}
+      </div>
+      {% endfor %}
+    </div>
+
+    <div class="actions">
+      <button type="submit">Dự đoán</button>
+      <button type="reset" class="secondary">Xóa form</button>
+    </div>
+  </form>
+
+  <section class="card meta">
+    <h2>Về mô hình</h2>
+    <dl>
+      <div><dt>Thuật toán</dt><dd>{{ model_name }}</dd></div>
+      <div><dt>Độ chính xác (accuracy)</dt><dd>{{ (metrics.accuracy * 100) | round(2) }}%</dd></div>
+      <div><dt>Recall lớp không hài lòng</dt><dd>{{ (metrics.recall_positive * 100) | round(2) }}%</dd></div>
+      <div><dt>ROC-AUC</dt><dd>{{ metrics.roc_auc }}</dd></div>
+      <div><dt>Số mẫu kiểm thử</dt><dd>{{ '{:,}'.format(metrics.n_test) }}</dd></div>
+      <div><dt>Mốc đoán bừa</dt><dd>{{ (metrics.baseline_accuracy * 100) | round(2) }}%</dd></div>
+    </dl>
+    <p class="meta-note">
+      Trong 100 khách hàng thực sự không hài lòng, mô hình phát hiện được
+      khoảng {{ (metrics.recall_positive * 100) | round(0) | int }} người.
+    </p>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap">
+    <p>Đồ án 2 — Dự đoán độ hài lòng khách hàng. API: <code>POST /api/predict</code></p>
+  </div>
+</footer>
+
+</body>
+</html>
