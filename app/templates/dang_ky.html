@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng ký tài khoản</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main class="wrap auth-wrap">
+  <div class="card auth-card">
+    <h1>Đăng ký tài khoản</h1>
+
+    {% if la_nguoi_dau %}
+    <p class="note-first">
+      Hệ thống chưa có tài khoản nào. Tài khoản đầu tiên sẽ được cấp quyền
+      <strong>quản trị</strong>.
+    </p>
+    {% else %}
+    <p class="auth-sub">Tài khoản mới có vai trò nhân viên.</p>
+    {% endif %}
+
+    <form method="post">
+      <div class="field">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" name="username" value="{{ username }}"
+               autocomplete="username" autofocus required>
+        <span class="hint">3–32 ký tự, chỉ gồm chữ, số, dấu chấm và gạch dưới</span>
+      </div>
+
+      <div class="field">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" name="password"
+               autocomplete="new-password" required>
+        <span class="hint">tối thiểu 6 ký tự</span>
+      </div>
+
+      <div class="field">
+        <label for="password2">Nhập lại mật khẩu</label>
+        <input type="password" id="password2" name="password2"
+               autocomplete="new-password" required>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Tạo tài khoản</button>
+      </div>
+    </form>
+
+    <p class="auth-alt">
+      Đã có tài khoản? <a href="{{ url_for('trang_dang_nhap') }}">Đăng nhập</a>
+    </p>
+  </div>
+</main>
+
+</body>
+</html>

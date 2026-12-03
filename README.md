@@ -1,12 +1,12 @@
 # Dự đoán sự hài lòng của hành khách hàng không
 
-Đồ án xây dựng một website dự báo **sự hài lòng của khách hàng** (hài lòng / trung lập hoặc không hài lòng) dựa trên bộ dữ liệu **Airline Passenger Satisfaction** (Kaggle), sử dụng các mô hình Machine Learning.
+Đồ án xây dựng một website dự báo **sự hài lòng của khách hàng** (hài lòng / trung lập hoặc không hài lòng) dựa trên bộ dữ liệu **Airline Passenger Satisfaction** (Kaggle), sử dụng mô hình Machine Learning **Logistic Regression** (hồi quy logistic).
 
 ## 1. Bài toán
 
 - **Đầu vào**: thông tin chuyến bay và khảo sát dịch vụ của một hành khách (giới tính, loại khách hàng, hạng ghế, các điểm đánh giá dịch vụ 0–5, thời gian delay, ...).
 - **Đầu ra**: dự đoán khách hàng thuộc lớp `satisfied` (hài lòng) hay `neutral or dissatisfied` (trung lập/không hài lòng), kèm xác suất.
-- **Mô hình đề xuất trong đề bài**: Logistic Regression, Decision Tree, Random Forest. Script huấn luyện trong đồ án so sánh cả 3 mô hình này, có thử thêm HistGradientBoosting làm mô hình mở rộng, và tự động chọn mô hình tốt nhất bằng cross-validation.
+- **Mô hình sử dụng**: chỉ dùng một thuật toán là **Logistic Regression**. Đồ án không so sánh nhiều thuật toán; script huấn luyện chỉ dùng cross-validation để chọn tham số điều chuẩn `C` và ngưỡng quyết định cho Logistic Regression.
 
 ## 2. Cấu trúc thư mục
 
@@ -26,7 +26,7 @@ do-an-2/
 │   └── static/css/style.css
 │
 ├── ml/                         # Phần huấn luyện mô hình
-│   ├── train_model.py          # Script chính: tiền xử lý, so sánh mô hình, chọn ngưỡng,
+│   ├── train_model.py          # Script chính: tiền xử lý, train Logistic Regression, chọn ngưỡng,
 │   │                            # đánh giá trên test, vẽ hình, xuất file cho web
 │   ├── check_data.py           # Kiểm tra dữ liệu trước khi train (thiếu dữ liệu, trùng lặp,
 │   │                            # mất cân bằng nhãn, cột nên bỏ, rò rỉ dữ liệu, lệch phân phối)
@@ -41,7 +41,7 @@ do-an-2/
 │   └── processed/               # (để trống) dữ liệu đã xử lý
 │
 ├── outputs/
-│   ├── figures/                 # hinh_confusion.png, hinh_importance.png
+│   ├── figures/                 # hinh_confusion.png, hinh_importance.png, hinh_he_so.png
 │   └── logs/                    # ket_qua.txt, sanity_check.csv
 │
 ├── instance/                   # (để trống) file SQLite sẽ nằm ở đây
@@ -64,10 +64,10 @@ do-an-2/
    - Tự động phát hiện cột nhãn (`satisfaction`) và lớp cần phát hiện (`neutral or dissatisfied`).
    - Phân loại cột số / cột hạng mục / cột khảo sát (thang điểm 0–5).
    - Thử nghiệm xem có nên coi giá trị `0` trong cột khảo sát là "thiếu dữ liệu" hay giữ nguyên.
-   - So sánh 4 mô hình (Logistic Regression, Decision Tree, Random Forest — 3 mô hình theo đề bài — và HistGradientBoosting mở rộng) bằng `cross_val_score` (ROC-AUC).
+   - Huấn luyện mô hình **Logistic Regression** (cột số chuẩn hóa bằng `StandardScaler`, cột hạng mục mã hóa One-Hot) và chọn tham số `C` trong {0.01, 0.1, 1, 10} bằng `cross_val_score` (ROC-AUC).
    - Chọn ngưỡng quyết định tối ưu F1 bằng cross-validation (không dùng tập test để tránh rò rỉ).
-   - Huấn luyện lại mô hình tốt nhất trên toàn bộ tập train, đánh giá trên tập test.
-   - Tính độ quan trọng của từng yếu tố (permutation importance), vẽ ma trận nhầm lẫn và biểu đồ importance.
+   - Huấn luyện lại Logistic Regression với `C` đã chọn trên toàn bộ tập train, đánh giá trên tập test.
+   - Tính độ quan trọng của từng yếu tố (permutation importance), in và vẽ **hệ số** của Logistic Regression, vẽ ma trận nhầm lẫn.
    - Xuất `models/model.joblib`, `models/model_meta.json`, `outputs/logs/sanity_check.csv` để phần web sử dụng.
 3. **`app/` (Flask) + `run.py`** — backend/frontend của website: `app/predictor.py` nạp `models/model.joblib` một lần khi khởi động, `app/routes.py` sinh form nhập liệu dựa trên `model_meta.json`, nhận dữ liệu người dùng nhập và trả về dự đoán + xác suất. Chạy bằng `python run.py`.
 4. **`tools/kiem_tra_web.py`** — gọi `/api/predict` trên web đang chạy với 5 dòng mẫu trong `outputs/logs/sanity_check.csv`, so sánh xác suất/nhãn trả về với kết quả lúc huấn luyện.
@@ -77,36 +77,40 @@ do-an-2/
 
 Theo `models/model_meta.json` / `outputs/logs/ket_qua.txt` (chạy trên 103.904 dòng train, 25.976 dòng test):
 
-- **So sánh mô hình (ROC-AUC, cross-validation)**:
+- **Mô hình**: Logistic Regression (phạt L2, solver `lbfgs`).
+- **Xử lý số 0 trong cột khảo sát** (ROC-AUC, cross-validation): giữ nguyên 0 → 0.9264; coi 0 là "không áp dụng" rồi điền trung vị → **0.9527**. Chọn cách thứ hai.
+- **Chọn tham số C** (ROC-AUC, cross-validation):
 
-| Mô hình | ROC-AUC |
+| C | ROC-AUC |
 |---|---|
-| Logistic Regression | 0.9264 |
-| Decision Tree | 0.9477 |
-| Random Forest | 0.9915 |
-| HistGradientBoosting (mở rộng) | 0.9936 |
+| 0.01 | 0.9508 |
+| **0.1** (được chọn) | **0.9527** |
+| 1 | 0.9527 |
+| 10 | 0.9527 |
 
-- **Mô hình tốt nhất**: HistGradientBoosting
-- **Ngưỡng quyết định**: 0.5011 (gần 0.5 nên không cần tinh chỉnh thêm)
+  Từ C = 0.1 trở lên kết quả gần như không đổi, nên chọn C nhỏ nhất (mô hình đơn giản hơn).
+- **Ngưỡng quyết định**: 0.4396 (tối ưu F1 trên train bằng cross-validation)
 - **Kết quả trên tập test**:
 
 | Chỉ số | Giá trị |
 |---|---|
-| ROC-AUC | 0.9952 |
-| PR-AUC | 0.9962 |
-| Accuracy | 0.9639 (baseline nếu đoán 1 lớp: 0.5610) |
-| Precision (lớp "neutral or dissatisfied") | 0.9562 |
-| Recall (lớp "neutral or dissatisfied") | 0.9805 |
-| F1 (lớp "neutral or dissatisfied") | 0.9682 |
+| ROC-AUC | 0.9539 |
+| PR-AUC | 0.9624 |
+| Accuracy | 0.8855 (baseline nếu đoán 1 lớp: 0.5610) |
+| Precision (lớp "neutral or dissatisfied") | 0.8821 |
+| Recall (lớp "neutral or dissatisfied") | 0.9187 |
+| F1 (lớp "neutral or dissatisfied") | 0.9000 |
 
-> Lưu ý: `ml/train_model.py` tự cảnh báo ROC-AUC > 0.995 là bất thường cao, nên khi viết báo cáo cần kiểm tra và giải thích thêm khả năng rò rỉ dữ liệu.
+Ma trận nhầm lẫn (ngưỡng 0.44): 9.613 khách hài lòng đoán đúng, 1.790 khách hài lòng bị đoán nhầm là không hài lòng, 1.185 khách không hài lòng bị bỏ sót, 13.388 khách không hài lòng đoán đúng.
 
 - **5 yếu tố ảnh hưởng mạnh nhất đến sự hài lòng** (permutation importance):
-  1. Inflight wifi service
-  2. Type of Travel
-  3. Customer Type
-  4. Online boarding
-  5. Baggage handling
+  1. Type of Travel
+  2. Online boarding
+  3. Inflight wifi service
+  4. Customer Type
+  5. Class
+
+- **Hệ số Logistic Regression** (hệ số > 0 làm tăng khả năng *không hài lòng*): đi công việc cá nhân (Personal Travel) +2.93, khách không trung thành (disloyal) +2.33, hạng Eco Plus +1.07, hạng Eco +0.89; điểm Online boarding −1.13, Inflight wifi service −1.00, Checkin service −0.42, On-board service −0.41 (điểm càng cao khách càng dễ hài lòng). Xem `outputs/figures/hinh_he_so.png`.
 
 ## 5. Cách cài đặt và chạy lại
 

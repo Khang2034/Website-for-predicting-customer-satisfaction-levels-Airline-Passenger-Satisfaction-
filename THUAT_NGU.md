@@ -14,15 +14,15 @@ Tài liệu này giải thích các thuật ngữ Machine Learning và kỹ thu�
 - **Impute (điền khuyết)**: kỹ thuật điền giá trị cho các ô dữ liệu bị thiếu (NaN), ví dụ điền bằng trung vị (median) cho cột số hoặc giá trị xuất hiện nhiều nhất (most frequent) cho cột hạng mục.
 - **One-Hot Encoding**: cách chuyển cột hạng mục (chữ, ví dụ `Class: Eco/Business/Eco Plus`) thành nhiều cột số 0/1, vì hầu hết mô hình ML chỉ hiểu số.
 - **`handle_unknown='ignore'`**: tùy chọn của One-Hot Encoding để không bị lỗi khi gặp giá trị chưa từng thấy lúc huấn luyện (ví dụ khách nhập một hạng vé lạ trên web).
-- **StandardScaler**: chuẩn hóa cột số về cùng thang đo (trung bình 0, độ lệch chuẩn 1), cần thiết cho các mô hình như Logistic Regression nhưng không cần cho Random Forest/HistGradientBoosting.
+- **StandardScaler**: chuẩn hóa cột số về cùng thang đo (trung bình 0, độ lệch chuẩn 1), cần thiết cho Logistic Regression vì mô hình này nhạy với thang đo (cột Flight Distance hàng nghìn sẽ lấn át cột điểm 0–5 nếu không chuẩn hóa).
 
 ## Pipeline và mô hình
 
 - **Pipeline (sklearn)**: một chuỗi các bước xử lý (điền khuyết → mã hóa → chuẩn hóa → mô hình) được gói lại thành một khối duy nhất. Lưu cả pipeline này (`model.joblib`) giúp phần web không cần viết lại các bước tiền xử lý, tránh sai lệch giữa lúc train và lúc dùng thực tế.
 - **ColumnTransformer**: công cụ áp dụng các bước xử lý khác nhau cho từng nhóm cột (ví dụ xử lý cột số khác cột hạng mục) trong cùng một pipeline.
-- **Logistic Regression**: mô hình phân loại tuyến tính đơn giản, dự đoán xác suất thuộc một lớp dựa trên tổ hợp tuyến tính của các đặc trưng đầu vào.
-- **Random Forest**: mô hình gồm nhiều cây quyết định (decision tree) được huấn luyện trên các tập con dữ liệu khác nhau, kết quả cuối là trung bình/đa số phiếu của các cây.
-- **HistGradientBoosting**: một biến thể của Gradient Boosting (xây cây quyết định tuần tự, cây sau sửa lỗi cây trước) được tối ưu tốc độ bằng cách gom giá trị số vào các "bin" (histogram). Đây là mô hình cho kết quả tốt nhất trong đồ án.
+- **Logistic Regression (hồi quy logistic)**: mô hình phân loại tuyến tính, là mô hình duy nhất được dùng trong đồ án. Mô hình tính tổng có trọng số z = b + w1·x1 + ... + wn·xn rồi đưa qua hàm sigmoid σ(z) = 1 / (1 + e^(−z)) để ra xác suất từ 0 đến 1. Huấn luyện là tìm các trọng số w (hệ số) sao cho xác suất dự đoán khớp nhãn thật nhất (cực tiểu hàm log-loss).
+- **Hệ số (coefficient)**: trọng số w của từng đặc trưng trong Logistic Regression. Hệ số dương làm tăng xác suất lớp dương (ở đồ án là *không hài lòng*), hệ số âm làm giảm. e^w là tỉ số odds: ví dụ e^w = 0,32 nghĩa là khi đặc trưng tăng 1 đơn vị (1 độ lệch chuẩn với cột số đã chuẩn hóa), odds không hài lòng giảm còn khoảng 1/3.
+- **Tham số C (điều chuẩn, regularization)**: nghịch đảo của mức phạt L2 lên độ lớn hệ số. C nhỏ → phạt mạnh, hệ số nhỏ, mô hình đơn giản; C lớn → phạt nhẹ. Đồ án thử C ∈ {0.01, 0.1, 1, 10} bằng cross-validation và chọn C = 0.1.
 - **Cross-validation (kiểm định chéo, viết tắt CV)**: chia dữ liệu train thành nhiều phần (ví dụ 3 "fold"), lần lượt dùng một phần để kiểm tra và các phần còn lại để huấn luyện, rồi lấy trung bình kết quả. Giúp đánh giá mô hình đáng tin cậy hơn so với chỉ chia train/test một lần.
 - **StratifiedKFold**: một cách chia fold cho cross-validation sao cho tỉ lệ các lớp (hài lòng/không hài lòng) ở mỗi fold gần giống tỉ lệ gốc, tránh chia lệch lớp.
 

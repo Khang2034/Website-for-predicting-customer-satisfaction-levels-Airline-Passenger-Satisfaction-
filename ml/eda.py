@@ -287,8 +287,10 @@ if "Age" in df.columns:
     style(ax, ygrid=True)
     save(fig, "eda_4_theo_do_tuoi.png")
     N("Quan hệ giữa tuổi và sự hài lòng không tuyến tính: nhóm %s có tỷ lệ không hài "
-      "lòng thấp nhất (%.1f%%) còn nhóm %s cao nhất (%.1f%%). Đây là một lý do mô hình "
-      "tuyến tính kém hơn mô hình cây."
+      "lòng thấp nhất (%.1f%%) còn nhóm %s cao nhất (%.1f%%). Logistic Regression chỉ "
+      "dùng tuổi qua một hệ số duy nhất (tăng hoặc giảm đều theo tuổi) nên không thể "
+      "hiện được hình dạng lên – xuống này; đây là một hạn chế của mô hình. Nếu cần, "
+      "có thể chia tuổi thành nhóm trước khi đưa vào mô hình để khắc phục."
       % (lo, r["mean"][lo] * 100, hi, r["mean"][hi] * 100))
 
 # ======================================================================

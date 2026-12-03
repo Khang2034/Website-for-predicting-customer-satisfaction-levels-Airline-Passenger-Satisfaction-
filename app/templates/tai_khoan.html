@@ -1,0 +1,78 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Quản lý tài khoản</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Quản lý tài khoản</h1>
+    <p class="sub">Trang này chỉ tài khoản quản trị truy cập được.</p>
+  </div>
+</header>
+
+<main class="wrap">
+  <section class="card">
+    <div class="card-head">
+      <h2>Danh sách người dùng</h2>
+      <p>{{ users | length }} tài khoản.</p>
+    </div>
+
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>
+            <th>#</th><th>Tên đăng nhập</th><th>Vai trò</th>
+            <th class="num">Số lần dự đoán</th><th>Ngày tạo</th><th>Thao tác</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for u in users %}
+          <tr>
+            <td class="muted">{{ u.id }}</td>
+            <td>{{ u.username }}</td>
+            <td>
+              <span class="pill {% if u.role == 'quan_tri' %}pill-admin{% else %}pill-ok{% endif %}">
+                {{ ten_vai_tro.get(u.role, u.role) }}
+              </span>
+            </td>
+            <td class="num">{{ u.so_lan }}</td>
+            <td class="nowrap muted">{{ u.created_at[:19].replace('T', ' ') }}</td>
+            <td class="nowrap">
+              {% if u.id == toi %}
+              <span class="muted">(bạn)</span>
+              {% else %}
+              <form method="post" action="{{ url_for('doi_vai_tro', uid=u.id) }}" class="inline">
+                <input type="hidden" name="role"
+                       value="{{ 'nhan_vien' if u.role == 'quan_tri' else 'quan_tri' }}">
+                <button type="submit" class="link-btn">
+                  {{ 'Hạ xuống Nhân viên' if u.role == 'quan_tri' else 'Nâng lên Quản trị' }}
+                </button>
+              </form>
+              ·
+              <form method="post" action="{{ url_for('xoa_tai_khoan', uid=u.id) }}" class="inline"
+                    onsubmit="return confirm('Xóa tài khoản {{ u.username }}?');">
+                <button type="submit" class="link-btn danger">Xóa</button>
+              </form>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+</main>
+
+<footer class="site-foot">
+  <div class="wrap"><p>Đồ án 2 — Dự đoán độ hài lòng khách hàng.</p></div>
+</footer>
+
+</body>
+</html>

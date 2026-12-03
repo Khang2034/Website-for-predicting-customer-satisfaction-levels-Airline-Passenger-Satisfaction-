@@ -28,25 +28,29 @@ So o mang gia tri 0 trong cac cot khao sat: 15932 (1.10%)
 3. XAY PIPELINE
 ======================================================================
 scikit-learn 1.9.1
-Dung 30000 dong (lay mau) de chon mo hinh; fit cuoi cung dung toan bo 103904 dong.
+Dung 30000 dong (lay mau) de chon tham so; fit cuoi cung dung toan bo 103904 dong.
 
 ======================================================================
 4. 0 = N/A: GIU NGUYEN HAY DOI THANH THIEU?
 ======================================================================
-  giu nguyen 0    ROC-AUC = 0.9936 (+/- 0.0003)
-  doi 0 -> thieu   ROC-AUC = 0.9913 (+/- 0.0006)
+  giu nguyen 0    ROC-AUC = 0.9264 (+/- 0.0012)
+  doi 0 -> thieu   ROC-AUC = 0.9527 (+/- 0.0013)
 
-=> Chon: giu nguyen 0
+=> Chon: doi 0 thanh thieu roi impute
 
 ======================================================================
-5. SO SANH MO HINH
+5. MO HINH LOGISTIC REGRESSION - CHON THAM SO C
 ======================================================================
-  LogisticRegression     ROC-AUC = 0.9264 (+/- 0.0012)   [0s]
-  DecisionTree           ROC-AUC = 0.9477 (+/- 0.0005)   [1s]
-  RandomForest           ROC-AUC = 0.9915 (+/- 0.0002)   [3s]
-  HistGradientBoosting   ROC-AUC = 0.9936 (+/- 0.0003)   [2s]
+Mo hinh: LogisticRegression (solver lbfgs, phat L2)
+Thu cac gia tri C bang 3-fold cross-validation, chon C NHO NHAT dat ROC-AUC gan bang cao nhat.
 
-=> Mo hinh tot nhat: HistGradientBoosting (ROC-AUC 0.9936)
+  C = 0.01    ROC-AUC = 0.9508 (+/- 0.0011)   [0s]
+  C = 0.1     ROC-AUC = 0.9527 (+/- 0.0013)   [0s]
+  C = 1       ROC-AUC = 0.9527 (+/- 0.0013)   [0s]
+  C = 10      ROC-AUC = 0.9527 (+/- 0.0013)   [0s]
+
+=> Chon C = 0.1 (ROC-AUC 0.9527)
+   (cac gia tri C cho ket qua gan nhu nhau - mo hinh khong nhay voi C)
 
 ======================================================================
 6. CHON NGUONG QUYET DINH
@@ -54,9 +58,8 @@ Dung 30000 dong (lay mau) de chon mo hinh; fit cuoi cung dung toan bo 103904 don
 Nguong mac dinh 0.5 thuong khong toi uu. Do nguong tren du lieu TRAIN
 (bang cross-validation, KHONG dung test) de khong lam ro ri test.
 
-Nguong toi da hoa F1 = 0.501  (F1 = 0.9639)
-So sanh tai nguong 0.5      : F1 = 0.9639
-=> Gan 0.5, dung 0.5 cho don gian cung duoc.
+Nguong toi da hoa F1 = 0.440  (F1 = 0.9033)
+So sanh tai nguong 0.5      : F1 = 0.9008
 
 ======================================================================
 7. FIT TOAN BO TRAIN, DANH GIA TREN TEST
@@ -66,75 +69,91 @@ Fit xong tren 103904 dong trong 1s
 --- Tai nguong 0.5 ---
                          precision    recall  f1-score   support
 
-                   khac     0.9743    0.9426    0.9581     11403
-neutral or dissatisfied     0.9562    0.9805    0.9682     14573
+                   khac     0.8730    0.8645    0.8687     11403
+neutral or dissatisfied     0.8948    0.9016    0.8982     14573
 
-               accuracy                         0.9639     25976
-              macro avg     0.9652    0.9615    0.9632     25976
-           weighted avg     0.9641    0.9639    0.9638     25976
+               accuracy                         0.8853     25976
+              macro avg     0.8839    0.8831    0.8835     25976
+           weighted avg     0.8852    0.8853    0.8853     25976
 
---- Tai nguong 0.501 (da toi uu) ---
+--- Tai nguong 0.440 (da toi uu) ---
                          precision    recall  f1-score   support
 
-                   khac     0.9743    0.9426    0.9582     11403
-neutral or dissatisfied     0.9562    0.9805    0.9682     14573
+                   khac     0.8903    0.8430    0.8660     11403
+neutral or dissatisfied     0.8821    0.9187    0.9000     14573
 
-               accuracy                         0.9639     25976
-              macro avg     0.9652    0.9616    0.9632     25976
-           weighted avg     0.9641    0.9639    0.9638     25976
+               accuracy                         0.8855     25976
+              macro avg     0.8862    0.8809    0.8830     25976
+           weighted avg     0.8857    0.8855    0.8851     25976
 
-Ma tran nham lan (nguong 0.501):
+Ma tran nham lan (nguong 0.440):
                    du doan khac   du doan 'neutral or dissatisfied'
-  thuc te khac           10749             654
-  thuc te 'neutral '       284           14289
+  thuc te khac            9613            1790
+  thuc te 'neutral '      1185           13388
 
-ROC-AUC        0.9952
-PR-AUC (AP)    0.9962   (moc ngau nhien = 0.5610)
-Accuracy       0.9639   (moc doan het 1 lop = 0.5610)
-Recall lop 'neutral or dissatisfied' = 0.9805  <- chi so quan trong nhat
-   Bo sot 284 / 14573 khach thuoc lop nay.
-
-[!] ROC-AUC > 0.995 la BAT THUONG cao. Kiem tra lai leakage.
+ROC-AUC        0.9539
+PR-AUC (AP)    0.9624   (moc ngau nhien = 0.5610)
+Accuracy       0.8855   (moc doan het 1 lop = 0.5610)
+Recall lop 'neutral or dissatisfied' = 0.9187  <- chi so quan trong nhat
+   Bo sot 1185 / 14573 khach thuoc lop nay.
 
 ======================================================================
 8. YEU TO ANH HUONG MANH NHAT
 ======================================================================
 Muc giam ROC-AUC khi xao tron tung cot (tren 5000 dong test):
 
-  Inflight wifi service                  0.1382
-  Type of Travel                         0.0963
-  Customer Type                          0.0298
-  Online boarding                        0.0090
-  Baggage handling                       0.0069
-  Checkin service                        0.0066
-  Inflight service                       0.0053
-  Seat comfort                           0.0047
-  Cleanliness                            0.0035
-  Gate location                          0.0024
-  Class                                  0.0024
-  Age                                    0.0015
-  On-board service                       0.0014
-  Inflight entertainment                 0.0012
-  Arrival Delay in Minutes               0.0005
+  Type of Travel                         0.0775
+  Online boarding                        0.0419
+  Inflight wifi service                  0.0335
+  Customer Type                          0.0275
+  Class                                  0.0067
+  Checkin service                        0.0055
+  On-board service                       0.0050
+  Departure/Arrival time convenient      0.0047
+  Leg room service                       0.0036
+  Arrival Delay in Minutes               0.0034
+  Cleanliness                            0.0024
+  Gate location                          0.0021
+  Ease of Online booking                 0.0016
+  Inflight service                       0.0006
+  Baggage handling                       0.0005
 
 Doc: cot dau bang la yeu to anh huong manh nhat den su hai long.
 Day la phan tra loi cau hoi 'can cai thien dieu gi' trong bao cao.
 
+He so Logistic Regression (sap theo |he so|, he so > 0 = tang kha nang KHONG hai long):
+
+  dac trung                                   he so  e^he so
+  Type of Travel_Personal Travel            +2.9341   18.804
+  Customer Type_disloyal Customer           +2.3314   10.292
+  Online boarding                           -1.1337    0.322
+  Class_Eco Plus                            +1.0715    2.920
+  Inflight wifi service                     -0.9979    0.369
+  Class_Eco                                 +0.8871    2.428
+  Checkin service                           -0.4176    0.659
+  On-board service                          -0.4104    0.663
+  Leg room service                          -0.3652    0.694
+  Departure/Arrival time convenient         +0.3512    1.421
+  Arrival Delay in Minutes                  +0.3185    1.375
+  Cleanliness                               -0.2835    0.753
+  Ease of Online booking                    -0.2526    0.777
+  Gate location                             +0.2298    1.258
+  Baggage handling                          -0.1539    0.857
+  (he so chan - intercept)                  -1.0270
+
+e^he so la ti so odds: vi du 0.5 nghia la odds khong hai long giam mot nua.
+
 ======================================================================
 9. VE HINH
 ======================================================================
-Da luu hinh_confusion.png va hinh_importance.png
+Da luu hinh_confusion.png, hinh_importance.png va hinh_he_so.png
 
 ======================================================================
 10. XUAT FILE CHO WEB
 ======================================================================
-model.joblib  (0.4 MB) - web CHI can load file nay, khong lam lai tien xu ly
+model.joblib  (7.9 KB) - web CHI can load file nay, khong lam lai tien xu ly
 model_meta.json - danh sach cot + gia tri cho phep, dung de sinh form tren web
-sanity_check.csv - nhap 5 dong nay vao web, ket qua PHAI khop expected_proba
+sanity_check.csv - nhap 1 dong nay vao web, ket qua PHAI khop expected_proba
 
 Gia tri mong doi:
-  dong 0: proba=0.007709 -> satisfied
-  dong 1: proba=0.000648 -> satisfied
-  dong 2: proba=0.994035 -> neutral or dissatisfied
-  dong 3: proba=0.004849 -> satisfied
-  dong 4: proba=0.896055 -> neutral or dissatisfied
+  dong 13047: proba=0.979292 -> neutral or dissatisfied

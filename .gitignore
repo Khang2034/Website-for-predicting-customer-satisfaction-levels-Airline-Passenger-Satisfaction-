@@ -5,3 +5,4 @@ venv/
 .env
 instance/*.db
 .ipynb_checkpoints/
+instance/secret_key

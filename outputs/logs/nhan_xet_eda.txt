@@ -1,0 +1,49 @@
+NHAN XET TU PHAN TICH KHAM PHA DU LIEU
+======================================================================
+Nguon: train.csv  (103904 ban ghi)
+
+1. Phân bố nhãn: 56.7% không hài lòng và 43.3% hài lòng. Mốc đoán theo lớp đa số là 56.7%
+   — mọi mô hình phải vượt mốc này mới có giá trị. Hai lớp khá cân bằng nên không cần
+   kỹ thuật lấy mẫu lại; ngưỡng quyết định mặc định 0.5 nhiều khả năng đã hợp lý.
+
+2. Theo hạng vé, chênh lệch tỷ lệ không hài lòng giữa nhóm cao nhất (Phổ thông: 81.4%) và
+   thấp nhất (Thương gia: 30.6%) là 50.8 điểm phần trăm.
+
+3. Theo mục đích chuyến bay, chênh lệch tỷ lệ không hài lòng giữa nhóm cao nhất (Cá nhân:
+   89.8%) và thấp nhất (Công tác: 41.7%) là 48.1 điểm phần trăm.
+
+4. Theo loại khách hàng, chênh lệch tỷ lệ không hài lòng giữa nhóm cao nhất (Khách vãng
+   lai: 76.3%) và thấp nhất (Khách quen: 52.3%) là 24.1 điểm phần trăm.
+
+5. Ba hạng mục phân biệt hai nhóm rõ nhất: Thủ tục lên máy bay online (chênh 1.37 điểm),
+   Giải trí trên máy bay (chênh 1.07 điểm), Độ thoải mái của ghế (chênh 0.93 điểm).
+
+6. Đối chiếu với độ quan trọng thực tế của mô hình: Thủ tục lên máy bay online cũng nằm
+   trong nhóm đặc trưng ảnh hưởng mạnh nhất, cho thấy phân tích mô tả và mô hình nhất
+   quán với nhau.
+
+7. Ngược lại, Vị trí cổng ra, Giờ bay thuận tiện, Đặt vé online gần như không phân biệt
+   được hai nhóm — điểm trung bình của khách hài lòng và không hài lòng chênh nhau
+   dưới 0.48 điểm.
+
+8. Quan hệ giữa tuổi và sự hài lòng không tuyến tính: nhóm 40–49 có tỷ lệ không hài lòng
+   thấp nhất (42.0%) còn nhóm 0–9 cao nhất (88.0%). Logistic Regression chỉ dùng tuổi
+   qua một hệ số duy nhất (tăng hoặc giảm đều theo tuổi) nên không thể hiện được hình
+   dạng lên – xuống này; đây là một hạn chế của mô hình. Nếu cần, có thể chia tuổi
+   thành nhóm trước khi đưa vào mô hình để khắc phục.
+
+9. Cặp hạng mục tương quan mạnh nhất là Wifi trên máy bay và Đặt vé online (hệ số 0.72);
+   trung bình các cặp là 0.20. Mức tương quan này là cao, nên nhiều hạng mục mang
+   thông tin trùng lặp. Hệ quả: khi đo permutation importance, xáo trộn một cột thì
+   các cột còn lại vẫn bù được, làm độ quan trọng tuyệt đối trông nhỏ — phải đọc theo
+   thứ hạng chứ không theo giá trị.
+
+10. Theo mức độ trễ chuyến, tỷ lệ không hài lòng đi từ 54.2% ở nhóm đúng giờ lên 63.9% ở
+   nhóm trễ trên 2 tiếng, tức chênh 9.7 điểm phần trăm. Chênh lệch rất nhỏ: trễ chuyến
+   gần như không ảnh hưởng tới mức hài lòng trong bộ dữ liệu này.
+
+11. Giá trị 0 trong các cột khảo sát mang nghĩa “không áp dụng” chứ không phải “tệ nhất”.
+   Hạng mục có nhiều giá trị 0 nhất là Giờ bay thuận tiện (5.10%); tổng thể chiếm
+   1.10% số ô. Vì điểm 0 không cùng thang đo với 1–5, đây là chi tiết cần nêu trong
+   báo cáo và cần thử nghiệm cả hai cách xử lý (giữ nguyên, hoặc coi là giá trị
+   khuyết) rồi chọn theo kết quả thực nghiệm.

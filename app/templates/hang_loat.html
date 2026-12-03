@@ -1,0 +1,123 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Dự đoán hàng loạt</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<header class="site-head">
+  <div class="wrap">
+    <h1>Dự đoán hàng loạt từ tệp CSV</h1>
+    <p class="sub">
+      Tải lên tệp chứa nhiều khách hàng, hệ thống dự đoán toàn bộ và trả về
+      tệp kết quả.
+    </p>
+  </div>
+</header>
+
+<main class="wrap">
+
+  {% if errors %}
+  <div class="alert" role="alert">
+    <strong>Không xử lý được tệp:</strong>
+    <ul>{% for e in errors %}<li>{{ e }}</li>{% endfor %}</ul>
+  </div>
+  {% endif %}
+
+  {% if ket_qua %}
+  <section class="card">
+    <div class="card-head">
+      <h2>Kết quả</h2>
+      <p>Đã dự đoán xong {{ ket_qua.so_dong }} dòng.</p>
+    </div>
+
+    <dl class="stat-row">
+      <div><dt>Số dòng</dt><dd>{{ ket_qua.so_dong }}</dd></div>
+      <div><dt>Dự đoán không hài lòng</dt><dd>{{ ket_qua.so_khong_hai_long }}</dd></div>
+      <div><dt>Tỷ lệ không hài lòng</dt><dd>{{ ket_qua.ty_le }}%</dd></div>
+      <div><dt>Xác suất trung bình</dt><dd>{{ ket_qua.proba_tb }}%</dd></div>
+    </dl>
+
+    {% if ket_qua.danh_gia %}
+    <h3 class="sub-h">Tệp có sẵn nhãn thật (cột satisfaction) — so với dự đoán</h3>
+    <dl class="stat-row">
+      <div><dt>Số dòng có nhãn</dt><dd>{{ ket_qua.danh_gia.so_dong }}</dd></div>
+      <div><dt>Accuracy</dt><dd>{{ ket_qua.danh_gia.accuracy }}%</dd></div>
+      <div><dt>Recall (không hài lòng)</dt><dd>{{ ket_qua.danh_gia.recall }}%</dd></div>
+      <div><dt>Precision (không hài lòng)</dt><dd>{{ ket_qua.danh_gia.precision }}%</dd></div>
+    </dl>
+    {% endif %}
+
+    <div class="actions">
+      <a class="btn" href="{{ url_for('tai_ket_qua') }}">Tải tệp kết quả (.csv)</a>
+    </div>
+
+    <h3 class="sub-h">Xem trước 10 dòng đầu</h3>
+    <div class="table-scroll">
+      <table class="tbl">
+        <thead>
+          <tr>{% for c in ket_qua.cot_xem %}<th>{{ c }}</th>{% endfor %}</tr>
+        </thead>
+        <tbody>
+          {% for r in ket_qua.xem_truoc %}
+          <tr>
+            {% for c in ket_qua.cot_xem %}
+              {% if c == 'du_doan' %}
+                <td><span class="pill {% if r[c] != 'satisfied' %}pill-warn{% else %}pill-ok{% endif %}">{{ r[c] }}</span></td>
+              {% elif c == 'xac_suat_khong_hai_long' %}
+                <td class="num">{{ (r[c] * 100) | round(1) }}%</td>
+              {% else %}
+                <td>{{ r.get(c, '—') }}</td>
+              {% endif %}
+            {% endfor %}
+          </tr>
+          {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+
+  <section class="card">
+    <div class="card-head">
+      <h2>Tải tệp lên</h2>
+      <p>Tối đa {{ max_dong }} dòng mỗi lần, dung lượng dưới 8 MB.</p>
+    </div>
+
+    <form method="post" enctype="multipart/form-data">
+      <div class="upload">
+        <input type="file" name="file" id="file" accept=".csv" required>
+      </div>
+      <div class="actions">
+        <button type="submit">Dự đoán</button>
+      </div>
+    </form>
+
+    <details class="cols">
+      <summary>Tệp cần có đủ {{ features | length }} cột sau</summary>
+      <ol class="col-list">
+        {% for c in features %}<li>{{ c }}</li>{% endfor %}
+      </ol>
+      <p class="hint">
+        Dữ liệu tự thu thập bên ngoài: tải <a href="{{ url_for('tai_tep_mau') }}">tệp mẫu</a>
+        (chỉ có dòng tiêu đề), điền mỗi khách hàng một dòng rồi tải lên.
+        Có thể dùng thẳng tệp <code>test.csv</code> của bộ dữ liệu — cột thừa như
+        <code>id</code> được bỏ qua; nếu tệp có cột <code>satisfaction</code> (nhãn thật),
+        trang sẽ tính luôn accuracy.
+      </p>
+    </details>
+  </section>
+
+</main>
+
+<footer class="site-foot">
+  <div class="wrap"><p>Đồ án 2 — Dự đoán độ hài lòng khách hàng.</p></div>
+</footer>
+
+</body>
+</html>

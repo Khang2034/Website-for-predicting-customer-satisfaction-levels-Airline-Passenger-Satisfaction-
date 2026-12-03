@@ -1,0 +1,32 @@
+{# Thanh dieu huong dung chung cho moi trang #}
+<nav class="topbar">
+  <div class="wrap topbar-in">
+    <a class="brand" href="{{ url_for('index') }}">Dự đoán hài lòng</a>
+    {% if nguoi_dung %}
+    <div class="topbar-links">
+      <a href="{{ url_for('index') }}">Dự đoán</a>
+      <a href="{{ url_for('hang_loat') }}">Hàng loạt</a>
+      <a href="{{ url_for('lich_su') }}">Lịch sử</a>
+      {% if la_quan_tri %}<a href="{{ url_for('trang_tai_khoan') }}">Tài khoản</a>{% endif %}
+    </div>
+    <div class="topbar-user">
+      <span class="who">{{ nguoi_dung.username }}</span>
+      <span class="role">{{ ten_vai_tro.get(nguoi_dung.role, nguoi_dung.role) }}</span>
+      <a href="{{ url_for('trang_doi_mat_khau') }}">Đổi mật khẩu</a>
+      <form method="post" action="{{ url_for('trang_dang_xuat') }}" class="inline">
+        <button type="submit" class="link-btn">Đăng xuất</button>
+      </form>
+    </div>
+    {% endif %}
+  </div>
+</nav>
+
+{% with ms = get_flashed_messages(with_categories=true) %}
+  {% if ms %}
+  <div class="wrap flashes">
+    {% for cat, m in ms %}
+    <div class="flash flash-{{ cat }}">{{ m }}</div>
+    {% endfor %}
+  </div>
+  {% endif %}
+{% endwith %}

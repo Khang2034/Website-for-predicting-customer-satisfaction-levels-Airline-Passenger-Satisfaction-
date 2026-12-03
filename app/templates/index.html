@@ -8,6 +8,8 @@
 </head>
 <body>
 
+{% include "_nav.html" %}
+
 <header class="site-head">
   <div class="wrap">
     <h1>Dự đoán độ hài lòng của khách hàng</h1>
@@ -15,7 +17,6 @@
       Nhập thông tin chuyến bay và mức đánh giá dịch vụ để ước tính khả năng
       khách hàng không hài lòng.
     </p>
-    <p class="nav"><a href="{{ url_for('lich_su') }}">Xem lịch sử dự đoán →</a></p>
   </div>
 </header>
 
@@ -36,6 +37,16 @@
       <span class="tag">{{ 'Cảnh báo' if result.is_negative else 'Ổn' }}</span>
       <h2>{{ result.text }}</h2>
     </div>
+
+    {% if result.mau_test %}
+    <div class="test-check {% if result.mau_test.dung %}test-ok{% else %}test-bad{% endif %}">
+      <strong>Mẫu dòng {{ '{:,}'.format(result.mau_test.so_dong) }} trong test.csv</strong> —
+      nhãn thật: <code>{{ result.mau_test.nhan_that }}</code>,
+      mô hình dự đoán: <code>{{ result.label }}</code> →
+      {{ 'ĐÚNG' if result.mau_test.dung else 'SAI' }}.
+      Các ô bên dưới đã được điền sẵn giá trị của dòng này.
+    </div>
+    {% endif %}
 
     <p class="figure">{{ result.percent }}<span class="unit">%</span></p>
     <p class="figure-cap">xác suất khách hàng không hài lòng</p>
@@ -72,7 +83,26 @@
   </section>
   {% endif %}
 
-  <form method="post" class="card" novalidate>
+  <section class="card test-pick">
+    <div class="card-head">
+      <h2>Ba cách kiểm tra mô hình</h2>
+      <p>
+        (1) Lấy một mẫu có sẵn trong tập test bằng nút bên dưới.
+        (2) Tải tệp CSV dữ liệu thu thập bên ngoài ở trang
+        <a href="{{ url_for('hang_loat') }}">Hàng loạt</a>.
+        (3) Tự nhập thông tin vào form phía dưới.
+      </p>
+    </div>
+    {% if co_mau_test %}
+    <form method="post" action="{{ url_for('thu_mau_test') }}" class="inline">
+      <button type="submit">Thử 1 mẫu ngẫu nhiên từ tập test</button>
+    </form>
+    {% else %}
+    <p class="hint">Chưa có tệp <code>data/raw/test.csv</code> nên chưa dùng được cách (1).</p>
+    {% endif %}
+  </section>
+
+  <form method="post" action="{{ url_for('index') }}" class="card" novalidate>
     <div class="card-head">
       <h2>Thông tin đầu vào</h2>
       <p>Ô để trống sẽ được mô hình tự điền bằng giá trị trung vị.</p>

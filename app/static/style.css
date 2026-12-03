@@ -298,8 +298,106 @@ code {
 .empty { color: var(--ink-2); padding: 18px 0; }
 .empty a { color: var(--blue); }
 
+/* ---------- thanh dieu huong ---------- */
+.topbar { background: #fff; border-bottom: 1px solid var(--line); }
+.topbar-in {
+  display: flex; align-items: center; gap: 22px;
+  min-height: 50px; flex-wrap: wrap;
+}
+.brand { font-weight: 700; color: var(--ink); text-decoration: none; font-size: 14.5px; }
+.topbar-links { display: flex; gap: 18px; flex: 1; }
+.topbar-links a {
+  color: var(--ink-2); text-decoration: none; font-size: 13.5px; padding: 4px 0;
+  border-bottom: 2px solid transparent;
+}
+.topbar-links a:hover { color: var(--blue); border-bottom-color: var(--blue); }
+.topbar-user { display: flex; align-items: center; gap: 10px; font-size: 13px; }
+.who { font-weight: 600; }
+.role {
+  padding: 1px 8px; border-radius: 999px;
+  background: var(--blue-soft); color: var(--blue-dark);
+  font-size: 11.5px; font-weight: 600;
+}
+.inline { display: inline; margin: 0; }
+.link-btn {
+  background: none; border: none; padding: 0; color: var(--ink-3);
+  font: inherit; font-size: 13px; cursor: pointer; text-decoration: underline;
+}
+.link-btn:hover { color: var(--warn); background: none; }
+
+/* ---------- thong bao flash ---------- */
+.flashes { padding-top: 14px; }
+.flash {
+  padding: 10px 16px; border-radius: 8px; margin-bottom: 8px; font-size: 13.5px;
+  border: 1px solid var(--line);
+}
+.flash-ok   { background: var(--ok-soft);   color: var(--ok);   border-color: #c9e6d8; }
+.flash-warn { background: var(--warn-soft); color: var(--warn); border-color: #f0d4bb; }
+
+/* ---------- trang dang nhap / dang ky ---------- */
+.auth-wrap { max-width: 440px; padding-top: 44px; }
+.auth-card h1 { margin: 0 0 6px; font-size: 21px; }
+.auth-sub { margin: 0 0 22px; color: var(--ink-3); font-size: 13.5px; }
+.auth-card .field { margin-bottom: 16px; }
+.auth-card .actions { margin-top: 20px; }
+.auth-card button { width: 100%; }
+.auth-alt { margin: 18px 0 0; padding-top: 16px; border-top: 1px solid var(--line);
+            font-size: 13.5px; color: var(--ink-2); text-align: center; }
+.auth-alt a { color: var(--blue); }
+.note-first {
+  background: var(--blue-soft); border: 1px solid #c9ddf7; color: var(--blue-dark);
+  padding: 12px 15px; border-radius: 8px; font-size: 13.5px; margin: 0 0 22px;
+}
+
+/* ---------- trang hang loat ---------- */
+.upload {
+  border: 2px dashed #cfcec8; border-radius: 10px; padding: 26px;
+  text-align: center; background: var(--surface);
+}
+.upload input[type=file] { font: inherit; font-size: 13.5px; }
+.stat-row {
+  display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 14px; margin: 0 0 20px;
+}
+.stat-row dt { font-size: 12.5px; color: var(--ink-3); margin-bottom: 2px; }
+.stat-row dd { margin: 0; font-size: 19px; font-weight: 700; }
+.btn {
+  display: inline-block; padding: 10px 22px; border-radius: 7px;
+  background: var(--blue); color: #fff; text-decoration: none; font-weight: 600;
+  font-size: 14px;
+}
+.btn:hover { background: var(--blue-dark); }
+.sub-h { margin: 24px 0 10px; font-size: 14.5px; }
+.cols { margin-top: 20px; font-size: 13.5px; }
+.cols summary { cursor: pointer; color: var(--ink-2); }
+.col-list {
+  columns: 2; column-gap: 28px; margin: 12px 0 8px; padding-left: 22px;
+  font-size: 13px; color: var(--ink-2);
+}
+.pill-admin { background: #ede9fb; color: #4a3aa7; }
+.pill-batch { background: #e8f1fd; color: #184f95; }
+
+/* ---------- kiem tra mo hinh / doi mat khau / quan ly tai khoan ---------- */
+.test-pick .card-head p a { color: var(--blue); }
+.test-check {
+  margin: 12px 0 4px; padding: 10px 14px; border-radius: 8px; font-size: 13.5px;
+  border: 1px solid var(--line);
+}
+.test-ok  { background: var(--ok-soft);   color: var(--ok);   border-color: #c9e6d8; }
+.test-bad { background: var(--warn-soft); color: var(--warn); border-color: #f0d4bb; }
+.topbar-user a { color: var(--ink-3); font-size: 13px; }
+.topbar-user a:hover { color: var(--blue); }
+.btn.secondary {
+  background: #fff; color: var(--ink-2); border: 1px solid var(--line); font-weight: 500;
+}
+.btn.secondary:hover { background: #f4f3f0; }
+.auth-card .actions .btn { width: 100%; text-align: center; }
+.link-btn.danger { color: var(--warn); }
+
 @media (max-width: 520px) {
   .grid { grid-template-columns: 1fr; }
   .figure { font-size: 38px; }
   .site-head h1 { font-size: 20px; }
+  .topbar-links { gap: 12px; order: 3; width: 100%; }
+  .col-list { columns: 1; }
 }

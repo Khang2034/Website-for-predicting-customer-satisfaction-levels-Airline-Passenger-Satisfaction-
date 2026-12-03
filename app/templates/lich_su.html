@@ -8,11 +8,15 @@
 </head>
 <body>
 
+{% include "_nav.html" %}
+
 <header class="site-head">
   <div class="wrap">
     <h1>Lịch sử dự đoán</h1>
-    <p class="sub">Toàn bộ các lần dự đoán đã thực hiện, mới nhất xếp trước.</p>
-    <p class="nav"><a href="{{ url_for('index') }}">← Quay lại trang dự đoán</a></p>
+    <p class="sub">
+      {% if la_quan_tri %}Toàn bộ các lần dự đoán trong hệ thống, mới nhất xếp trước.
+      {% else %}Các lần dự đoán của bạn, mới nhất xếp trước.{% endif %}
+    </p>
   </div>
 </header>
 
@@ -24,9 +28,9 @@
       <div><dt>Tổng số lần dự đoán</dt><dd>{{ '{:,}'.format(tom_tat.total).replace(',', '.') }}</dd></div>
       <div><dt>Dự đoán không hài lòng</dt><dd>{{ tom_tat.theo_nhan.get(positive, 0) }}</dd></div>
       <div><dt>Dự đoán hài lòng</dt><dd>{{ tom_tat.theo_nhan.get(negative, 0) }}</dd></div>
-      <div><dt>Xác suất trung bình</dt>
-        <dd>{% if tom_tat.proba_tb %}{{ (tom_tat.proba_tb * 100) | round(1) }}%{% else %}—{% endif %}</dd></div>
+      <div><dt>Chạy hàng loạt</dt><dd>{{ tom_tat.theo_nguon.get('csv', 0) }}</dd></div>
       <div><dt>Qua giao diện web</dt><dd>{{ tom_tat.theo_nguon.get('web', 0) }}</dd></div>
+      <div><dt>Thử mẫu tập test</dt><dd>{{ tom_tat.theo_nguon.get('test', 0) }}</dd></div>
       <div><dt>Qua API</dt><dd>{{ tom_tat.theo_nguon.get('api', 0) }}</dd></div>
     </dl>
   </section>
@@ -58,6 +62,7 @@
             <th>Hạng vé</th>
             <th>Mục đích</th>
             <th class="num">Tuổi</th>
+            {% if la_quan_tri %}<th>Người dùng</th>{% endif %}
             <th>Nguồn</th>
           </tr>
         </thead>
@@ -67,9 +72,13 @@
             <td class="muted">{{ r.id }}</td>
             <td class="nowrap">{{ r.thoi_gian }}</td>
             <td>
-              <span class="pill {% if r.label == positive %}pill-warn{% else %}pill-ok{% endif %}">
-                {% if r.label == positive %}Không hài lòng{% else %}Hài lòng{% endif %}
-              </span>
+              {% if r.source == 'csv' %}
+                <span class="pill pill-batch">Hàng loạt</span>
+              {% elif r.label == positive %}
+                <span class="pill pill-warn">Không hài lòng</span>
+              {% else %}
+                <span class="pill pill-ok">Hài lòng</span>
+              {% endif %}
             </td>
             <td class="num">
               <span class="bar-wrap" title="{{ r.percent }}%">
@@ -83,6 +92,7 @@
             <td>{{ vals.get(hv, hv) if hv else '—' }}</td>
             <td>{{ vals.get(md, md) if md else '—' }}</td>
             <td class="num">{{ r.inputs.get('Age') | int if r.inputs.get('Age') else '—' }}</td>
+            {% if la_quan_tri %}<td class="muted">{{ r.nguoi_dung }}</td>{% endif %}
             <td class="muted">{{ r.source }}</td>
           </tr>
           {% endfor %}

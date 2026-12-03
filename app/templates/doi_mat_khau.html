@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đổi mật khẩu</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main class="wrap auth-wrap">
+  <div class="card auth-card">
+    <h1>Đổi mật khẩu</h1>
+    <p class="auth-sub">Tài khoản: <strong>{{ nguoi_dung.username }}</strong></p>
+
+    <form method="post">
+      <div class="field">
+        <label for="password_cu">Mật khẩu hiện tại</label>
+        <input type="password" id="password_cu" name="password_cu"
+               autocomplete="current-password" autofocus required>
+      </div>
+
+      <div class="field">
+        <label for="password">Mật khẩu mới</label>
+        <input type="password" id="password" name="password"
+               autocomplete="new-password" minlength="6" required>
+        <span class="hint">Ít nhất 6 ký tự.</span>
+      </div>
+
+      <div class="field">
+        <label for="password2">Nhập lại mật khẩu mới</label>
+        <input type="password" id="password2" name="password2"
+               autocomplete="new-password" required>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Lưu mật khẩu mới</button>
+        <a class="btn secondary" href="{{ url_for('index') }}">Hủy</a>
+      </div>
+    </form>
+  </div>
+</main>
+
+</body>
+</html>

@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Đăng nhập</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+
+{% include "_nav.html" %}
+
+<main class="wrap auth-wrap">
+  <div class="card auth-card">
+    <h1>Đăng nhập</h1>
+    <p class="auth-sub">Hệ thống dự đoán độ hài lòng của khách hàng.</p>
+
+    <form method="post">
+      <input type="hidden" name="next" value="{{ next or '' }}">
+
+      <div class="field">
+        <label for="username">Tên đăng nhập</label>
+        <input type="text" id="username" name="username" value="{{ username }}"
+               autocomplete="username" autofocus required>
+      </div>
+
+      <div class="field">
+        <label for="password">Mật khẩu</label>
+        <input type="password" id="password" name="password"
+               autocomplete="current-password" required>
+      </div>
+
+      <div class="actions">
+        <button type="submit">Đăng nhập</button>
+      </div>
+    </form>
+
+    <p class="auth-alt">
+      Chưa có tài khoản? <a href="{{ url_for('trang_dang_ky') }}">Đăng ký</a>
+    </p>
+  </div>
+</main>
+
+</body>
+</html>
