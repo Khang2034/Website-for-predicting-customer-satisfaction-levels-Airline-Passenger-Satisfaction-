@@ -146,3 +146,11 @@ python tools/kiem_tra_web.py
 - Dự đoán hàng loạt từ file CSV.
 - Kiểm thử tự động (`tests/`).
 - Báo cáo (`docs/bao-cao/`) và triển khai (`deploy/`).
+
+## 7. Tài khoản demo
+
+Tài khoản có sẵn trong `instance/app.db` (đặt lại ngày 17/12/2026):
+
+| Tên đăng nhập | Mật khẩu | Vai trò |
+| --- | --- | --- |
+| `user1` | `user1@2026` | quản trị |
